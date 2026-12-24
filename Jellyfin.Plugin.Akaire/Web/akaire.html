@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <title>akaire</title>
+</head>
+<body>
+    <div id="akaireConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="akaireConfigForm">
+                    <div class="verticalSection">
+                        <h2 class="sectionTitle">akaire</h2>
+                        <p>Українські субтитри до аніме з akaire. Шукаються, коли ви завантажуєте субтитри українською до серії чи фільму, і в запланованому завданні «Завантажити відсутні субтитри».</p>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="password" id="ApiKey" label="Ключ API" autocomplete="off" />
+                        <div class="fieldDescription">Необовʼязковий (akaire → Налаштування → Ключі API): з ним запити рахуються на ваш акаунт (600 на хвилину), а не на адресу сервера (60).</div>
+                    </div>
+                    <div class="selectContainer">
+                        <select is="emby-select" id="Format" label="Формат">
+                            <option value="ass">ASS — з оформленням і написами</option>
+                            <option value="srt">SRT — лише текст</option>
+                        </select>
+                    </div>
+                    <div class="selectContainer">
+                        <select is="emby-select" id="Numbering" label="Нумерація сезонів у бібліотеках">
+                            <option value="tmdb">TMDB (типовий збирач метаданих Jellyfin)</option>
+                            <option value="tvdb">TVDB (плагін TheTVDB)</option>
+                        </select>
+                        <div class="fieldDescription">Сезони TMDB і TVDB подекуди ділять аніме по-різному: вкажіть, за яким збирачем впорядковано ваші серіали. id AniDB, AniList чи MyAnimeList сезону від цього не залежать.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input is="emby-checkbox" type="checkbox" id="SearchByName" />
+                            <span>Шукати за назвою, коли жоден id не підійшов</span>
+                        </label>
+                    </div>
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Зберегти</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '6f3c1f9e-6c2b-4b8e-9a51-3d7e0a2c4b18';
+                var page = document.querySelector('#akaireConfigPage');
+                var form = document.querySelector('#akaireConfigForm');
+
+                page.addEventListener('pageshow', function () {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        form.querySelector('#ApiKey').value = config.ApiKey || '';
+                        form.querySelector('#Format').value = config.Format || 'ass';
+                        form.querySelector('#Numbering').value = config.Numbering || 'tmdb';
+                        form.querySelector('#SearchByName').checked = config.SearchByName !== false;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        config.ApiKey = form.querySelector('#ApiKey').value.trim();
+                        config.Format = form.querySelector('#Format').value;
+                        config.Numbering = form.querySelector('#Numbering').value;
+                        config.SearchByName = form.querySelector('#SearchByName').checked;
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

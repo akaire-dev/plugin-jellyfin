@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <!-- The plugin leaves these to the server; the tests run without one. -->
+    <PackageReference Include="Jellyfin.Controller" Version="12.*" />
+    <PackageReference Include="Jellyfin.Common" Version="12.*" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Jellyfin.Plugin.Akaire\Jellyfin.Plugin.Akaire.csproj" />
+  </ItemGroup>
+
+</Project>
